@@ -1,14 +1,19 @@
 package space.manus.kinodom
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -26,39 +31,46 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 class MainActivity : Activity() {
-    private enum class Section { FTP, TV, CAM }
+    private enum class Section { HOME, MOVIES, TV, CAM, FAV }
 
     private sealed class Row {
         data class Head(val text: String) : Row()
-        data class Item(val title: String, val sub: String, val click: () -> Unit) : Row()
+        data class Item(val title: String, val sub: String, val click: () -> Unit, val long: (() -> Unit)? = null) : Row()
     }
 
     private data class Channel(val name: String, val url: String, val group: String)
 
+    private val ruPlaylist = "https://iptv-org.github.io/iptv/countries/ru.m3u"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
+
     private lateinit var status: TextView
+    private lateinit var search: EditText
     private lateinit var list: RecyclerView
     private val adapter = RowsAdapter()
     private val navButtons = mutableListOf<TextView>()
 
-    private var section = Section.FTP
-    private var server: FtpServer? = null
-    private var ftpPath = "/"
-    private val ftpBack = ArrayDeque<String>()
+    private var section = Section.HOME
     private var channels = listOf<Channel>()
-    private var tvLimit = 100
-    private var tvKey = "ru"
+    private var tvLimit = 80
+    private var query = ""
 
-    private val playlists = listOf(
-        "ru" to "https://iptv-org.github.io/iptv/countries/ru.m3u",
-        "movies" to "https://iptv-org.github.io/iptv/categories/movies.m3u",
-        "pl" to "https://iptv-org.github.io/iptv/countries/pl.m3u",
-        "ua" to "https://iptv-org.github.io/iptv/countries/ua.m3u",
-        "md" to "https://iptv-org.github.io/iptv/countries/md.m3u",
-        "by" to "https://iptv-org.github.io/iptv/countries/by.m3u",
-        "news" to "https://iptv-org.github.io/iptv/categories/news.m3u",
-        "kids" to "https://iptv-org.github.io/iptv/categories/kids.m3u"
+    private val sites = listOf(
+        "FMHY — все сайты" to "https://fmhy.net/video#download-sites",
+        "VegaMovies" to "https://vegamovies.com/",
+        "4KHDHub" to "https://4khdhub.com/",
+        "HDHub4u" to "https://hdhub4u.fr/",
+        "Cinetaro" to "https://cinetaro.mov/",
+        "KatMovieHD" to "https://new.katmoviehd.top/",
+        "OlaMovies" to "https://olamovies.dad/",
+        "Pahe" to "https://pahe.ink/",
+        "ShowBox" to "https://www.showbox.media/",
+        "SSR Movies" to "https://ssrmovies.blue/",
+        "PSArips" to "https://psarips.is/",
+        "FilmGo" to "https://www.filmgo.live/",
+        "Free Movies" to "https://free-movies.to/",
+        "UHDMovies" to "https://modlist.in/?type=uhdmovies",
+        "Levidia" to "https://www.levidia.ch/"
     )
 
     private val cameras = listOf(
@@ -88,38 +100,65 @@ class MainActivity : Activity() {
         }
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
             setBackgroundColor(Color.parseColor("#0b0f18"))
-            setPadding(dp(12), dp(18), dp(12), dp(18))
+            setPadding(dp(6), dp(12), dp(6), dp(12))
         }
-        val brand = TextView(this).apply {
-            text = "КиноДом"
-            setTextColor(Color.WHITE)
-            textSize = 22f
-            setPadding(dp(8), dp(4), dp(8), dp(18))
-        }
-        nav.addView(brand)
         listOf(
-            "Кинотека" to Section.FTP,
-            "Телевидение" to Section.TV,
-            "Камеры" to Section.CAM
+            "\u2302\nГлавная" to Section.HOME,
+            "\u25b6\nКинотека" to Section.MOVIES,
+            "\u25a3\nТВ" to Section.TV,
+            "\u25c9\nКамеры" to Section.CAM,
+            "\u2665\nИзбранное" to Section.FAV
         ).forEach { (label, sec) ->
             val b = navButton(label)
             b.setOnClickListener { openSection(sec) }
             navButtons += b
-            nav.addView(b, LinearLayout.LayoutParams(dp(210), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                bottomMargin = dp(8)
+            nav.addView(b, LinearLayout.LayoutParams(dp(92), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = dp(6)
             })
         }
-        root.addView(nav, LinearLayout.LayoutParams(dp(240), ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(nav, LinearLayout.LayoutParams(dp(104), ViewGroup.LayoutParams.MATCH_PARENT))
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val brand = TextView(this).apply {
+            text = "КиноДом"
+            setTextColor(Color.WHITE)
+            textSize = 22f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(8), 0, dp(12), 0)
+        }
+        search = EditText(this).apply {
+            hint = "Найти канал или сайт…"
+            setHintTextColor(Color.parseColor("#6f7d90"))
+            setTextColor(Color.WHITE)
+            textSize = 16f
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = focusDrawable("#111925", "#243b66")
+            isSingleLine = true
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: Editable?) {
+                    query = s?.toString().orEmpty().trim()
+                    render()
+                }
+            })
+        }
+        top.addView(brand)
+        top.addView(search, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        content.addView(top)
         status = TextView(this).apply {
             setTextColor(Color.parseColor("#9ba8bb"))
-            textSize = 16f
-            setPadding(dp(8), dp(6), dp(8), dp(10))
+            textSize = 15f
+            setPadding(dp(8), dp(8), dp(8), dp(8))
         }
         content.addView(status)
         list = RecyclerView(this).apply {
@@ -133,133 +172,120 @@ class MainActivity : Activity() {
         ))
         root.addView(content, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         setContentView(root)
-        openSection(Section.FTP)
+        openSection(Section.HOME)
         navButtons.first().requestFocus()
     }
 
     private fun openSection(sec: Section) {
         section = sec
-        server = null
-        ftpPath = "/"
-        ftpBack.clear()
         navButtons.forEachIndexed { i, b ->
-            val on = i == when (sec) {
-                Section.FTP -> 0
-                Section.TV -> 1
-                Section.CAM -> 2
-            }
+            val on = i == sec.ordinal
             b.setTextColor(if (on) Color.WHITE else Color.parseColor("#9ba8bb"))
         }
-        when (sec) {
-            Section.FTP -> showServers()
+        if (sec == Section.TV && channels.isEmpty()) loadTv() else render()
+    }
+
+    private fun render() {
+        when (section) {
+            Section.HOME -> showHome()
+            Section.MOVIES -> showMovies()
             Section.TV -> showTv()
             Section.CAM -> showCams()
+            Section.FAV -> showFav()
         }
     }
 
-    private fun showServers() {
-        status.text = "FTP-серверы. Выберите пультом и нажмите OK."
-        adapter.submit(FtpCatalog.servers.map { s ->
-            Row.Item(s.name, "${s.host}:${s.port}", {
-                server = s
-                ftpPath = "/"
-                ftpBack.clear()
-                openDir()
-            })
-        })
+    private fun showHome() {
+        status.text = "Кино, телевидение и камеры Щецина"
+        adapter.submit(listOf(
+            Row.Head("Разделы"),
+            Row.Item("Кинотека", "Сайты с фильмами, FMHY", { openSection(Section.MOVIES) }),
+            Row.Item("Телевидение", "Россия, iptv-org", { openSection(Section.TV) }),
+            Row.Item("Камеры Щецина", "Прямой эфир", { openSection(Section.CAM) }),
+            Row.Item("Избранное", "Сохранённые каналы", { openSection(Section.FAV) })
+        ))
     }
 
-    private fun openDir() {
-        val current = server ?: return
-        val path = ftpPath
-        runIo("FTP ${current.name} · $path") {
-            val entries = FtpCatalog.list(current, path)
-            val rows = mutableListOf<Row>()
-            if (path != "/") {
-                rows += Row.Item("Наверх", FtpCatalog.parent(path), { goUp() })
-            }
-            if (entries.isEmpty()) {
-                rows += Row.Head("Пусто или сервер не отдал список видео")
-            }
-            entries.forEach { e ->
-                val sub = if (e.dir) "Папка" else formatSize(e.size)
-                rows += Row.Item(if (e.dir) "📁 ${e.name}" else e.name, sub, {
-                    if (e.dir) {
-                        ftpBack.addLast(ftpPath)
-                        ftpPath = if (e.path.endsWith("/")) e.path else e.path + "/"
-                        openDir()
-                    } else {
-                        play(e.name, FtpCatalog.playUri(current, e.path))
-                    }
+    private fun showMovies() {
+        status.text = "Кинотека. OK открывает сайт."
+        val q = query.lowercase()
+        val rows = sites.filter { q.isBlank() || it.first.lowercase().contains(q) }.map { (name, url) ->
+            Row.Item(name, url.removePrefix("https://").removePrefix("http://"), {
+                startActivity(Intent(this, WebActivity::class.java).apply {
+                    putExtra("url", url)
+                    putExtra("title", name)
+                    putExtra("capture", false)
                 })
-            }
-            rows
+            })
         }
+        adapter.submit(if (rows.isEmpty()) listOf(Row.Head("Ничего не найдено")) else rows)
     }
 
-    private fun goUp() {
-        ftpPath = if (ftpBack.isEmpty()) "/" else ftpBack.removeLast()
-        openDir()
+    private fun loadTv() {
+        status.text = "Загружаю российские каналы…"
+        job?.cancel()
+        job = scope.launch {
+            try {
+                val loaded = withContext(Dispatchers.IO) { loadM3u(ruPlaylist) }
+                channels = loaded
+                tvLimit = 80
+                if (section == Section.TV) showTv()
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) return@launch
+                status.text = e.message ?: "Плейлист не загрузился"
+                adapter.submit(listOf(Row.Head(status.text.toString())))
+            }
+        }
     }
 
     private fun showTv() {
-        val filters = playlists.map { (key, _) ->
-            val label = when (key) {
-                "ru" -> "Россия"
-                "movies" -> "Кино"
-                "pl" -> "Польша"
-                "ua" -> "Украина"
-                "md" -> "Молдова"
-                "by" -> "Беларусь"
-                "news" -> "Новости"
-                "kids" -> "Детские"
-                else -> key
-            }
-            Row.Item(label, if (key == tvKey) "выбрано" else "плейлист", {
-                tvKey = key
-                channels = emptyList()
-                tvLimit = 100
-                showTv()
-            })
-        }
-        if (channels.isEmpty()) {
-            val url = playlists.first { it.first == tvKey }.second
-            runIo("Загружаю каналы…") {
-                channels = loadM3u(url)
-                buildTvRows(filters)
-            }
-        } else {
-            status.text = "Каналов: ${channels.size}. OK — смотреть. Влево/вправо в плеере — перемотка."
-            adapter.submit(buildTvRows(filters))
-        }
-    }
-
-    private fun buildTvRows(filters: List<Row.Item>): List<Row> {
+        val q = query.lowercase()
+        val fav = favorites()
+        var arr = channels.filter { q.isBlank() || it.name.lowercase().contains(q) || it.group.lowercase().contains(q) }
+        status.text = "Каналов: ${arr.size}. OK — смотреть. Удержание OK — избранное."
         val rows = mutableListOf<Row>()
-        rows += Row.Head("Подборки")
-        rows += filters
-        rows += Row.Head("Каналы")
-        channels.take(tvLimit).forEach { c ->
-            rows += Row.Item(c.name, c.group.ifBlank { "ТВ" }, { play(c.name, c.url) })
-        }
-        if (channels.size > tvLimit) {
-            rows += Row.Item("Показать ещё", "${channels.size - tvLimit} скрыто", {
-                tvLimit += 100
+        if (arr.size > tvLimit) {
+            val hidden = arr.size - tvLimit
+            arr = arr.take(tvLimit)
+            rows += arr.map { channelRow(it, fav) }
+            rows += Row.Item("Показать ещё", "$hidden скрыто", {
+                tvLimit += 80
                 showTv()
             })
+        } else {
+            rows += arr.map { channelRow(it, fav) }
         }
-        return rows
+        if (rows.isEmpty()) rows += Row.Head(if (channels.isEmpty()) "Список ещё грузится" else "Ничего не найдено")
+        adapter.submit(rows)
     }
 
     private fun showCams() {
-        status.text = "Камеры Щецина. Страница откроется, поток перехватится в плеер."
-        adapter.submit(cameras.map { (name, url) ->
+        status.text = "Камеры Щецина. Поток откроется в плеере."
+        val q = query.lowercase()
+        adapter.submit(cameras.filter { q.isBlank() || it.first.lowercase().contains(q) }.map { (name, url) ->
             Row.Item(name, "Щецин", {
                 startActivity(Intent(this, WebActivity::class.java).apply {
                     putExtra("url", url)
                     putExtra("title", name)
+                    putExtra("capture", true)
                 })
             })
+        })
+    }
+
+    private fun showFav() {
+        val fav = favorites()
+        val rows = channels.filter { fav.contains(it.name) }.map { channelRow(it, fav) }
+        status.text = if (rows.isEmpty()) "В избранном пусто. На ТВ удерживайте OK на канале." else "Избранные каналы"
+        adapter.submit(if (rows.isEmpty()) listOf(Row.Head("Пока ничего не сохранено")) else rows)
+    }
+
+    private fun channelRow(c: Channel, fav: Set<String>): Row.Item {
+        val star = if (fav.contains(c.name)) "\u2605 " else ""
+        return Row.Item("$star${c.name}", c.group.ifBlank { "Россия" }, {
+            play(c.name, c.url)
+        }, {
+            toggleFav(c.name)
         })
     }
 
@@ -270,38 +296,31 @@ class MainActivity : Activity() {
         })
     }
 
-    private fun runIo(label: String, block: suspend () -> List<Row>) {
-        job?.cancel()
-        status.text = label
-        job = scope.launch {
-            try {
-                val rows = withContext(Dispatchers.IO) { block() }
-                if (!isActive()) return@launch
-                adapter.submit(rows)
-                status.text = "$label · ${rows.count { it is Row.Item }}"
-                list.post {
-                    list.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus()
-                }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) return@launch
-                status.text = e.message ?: "Ошибка"
-                adapter.submit(listOf(Row.Head(e.message ?: "Ошибка")))
-            }
-        }
+    private fun favorites(): Set<String> {
+        return getSharedPreferences("kinodom", Context.MODE_PRIVATE)
+            .getStringSet("fav", emptySet())
+            ?.toSet()
+            ?: emptySet()
     }
 
-    private fun isActive() = job?.isActive == true
+    private fun toggleFav(name: String) {
+        val prefs = getSharedPreferences("kinodom", Context.MODE_PRIVATE)
+        val next = favorites().toMutableSet()
+        if (!next.add(name)) next.remove(name)
+        prefs.edit().putStringSet("fav", next).apply()
+        render()
+    }
 
     private fun loadM3u(url: String): List<Channel> {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15000
-            readTimeout = 20000
+            readTimeout = 25000
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "KinodomTV/2.0")
+            setRequestProperty("User-Agent", "KinodomTV/2.1")
         }
         conn.inputStream.use { input ->
             val reader = BufferedReader(InputStreamReader(input, Charsets.UTF_8))
-            val out = ArrayList<Channel>(256)
+            val out = ArrayList<Channel>(512)
             var name = ""
             var group = ""
             reader.forEachLine { raw ->
@@ -321,16 +340,8 @@ class MainActivity : Activity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE) {
-            if (section == Section.FTP && server != null) {
-                if (ftpPath != "/" && (ftpBack.isNotEmpty() || ftpPath.length > 1)) goUp()
-                else {
-                    server = null
-                    showServers()
-                }
-                return true
-            }
-            if (section != Section.FTP) {
-                openSection(Section.FTP)
+            if (section != Section.HOME) {
+                openSection(Section.HOME)
                 navButtons.first().requestFocus()
                 return true
             }
@@ -345,13 +356,13 @@ class MainActivity : Activity() {
 
     private fun navButton(text: String) = TextView(this).apply {
         this.text = text
-        textSize = 18f
+        textSize = 12f
         setTextColor(Color.parseColor("#9ba8bb"))
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(16), dp(14), dp(16), dp(14))
+        gravity = Gravity.CENTER
+        setPadding(dp(4), dp(10), dp(4), dp(10))
         isFocusable = true
         isClickable = true
-        background = focusDrawable("#1a2744", "#243b66")
+        background = focusDrawable("#0b0f18", "#3979ff")
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -366,12 +377,6 @@ class MainActivity : Activity() {
             addState(intArrayOf(android.R.attr.state_focused), shape(focused, true))
             addState(intArrayOf(), shape(normal, false))
         }
-    }
-
-    private fun formatSize(size: Long): String {
-        if (size <= 0) return "файл"
-        val mb = size / (1024.0 * 1024.0)
-        return if (mb >= 1024) String.format("%.1f ГБ", mb / 1024) else String.format("%.0f МБ", mb)
     }
 
     private inner class RowsAdapter : RecyclerView.Adapter<RowsAdapter.Holder>() {
@@ -416,6 +421,10 @@ class MainActivity : Activity() {
                 is Row.Item -> {
                     tv.text = if (row.sub.isBlank()) row.title else "${row.title}\n${row.sub}"
                     tv.setOnClickListener { row.click() }
+                    tv.setOnLongClickListener {
+                        row.long?.invoke()
+                        row.long != null
+                    }
                 }
             }
         }
