@@ -1,3 +1,11 @@
-# KinodomTV
+# КиноДом TV 2.0
 
-Android TV WebView app. APK is built by GitHub Actions (workflow Build APK, artifact KinodomTV-apk).
+Нативное приложение для Android TV / TV-бокса.
+
+- Плеер ExoPlayer (HLS и файлы)
+- Кинотека: список и воспроизведение по FTP
+- ТВ-каналы из открытых M3U
+- Камеры Щецина, поток уходит в ExoPlayer
+- Управление пультом: стрелки, OK, Back, перемотка влево/вправо
+
+APK собирается в Actions, артефакт KinodomTV-apk.
