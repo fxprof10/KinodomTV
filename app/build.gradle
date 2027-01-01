@@ -7,10 +7,10 @@ def htmlOut = file('src/main/assets/index.html')
 
 tasks.register('concatHtml') {
     doLast {
-        htmlOut.parentFile.mkdirs()
         if (!htmlParts.exists()) return
         def files = htmlParts.listFiles().findAll { it.name ==~ /part\d+\.txt/ }.sort { it.name }
-        if (!files) return
+        if (files.size() < 6) return
+        htmlOut.parentFile.mkdirs()
         htmlOut.setText(files.collect { it.getText('UTF-8') }.join(''), 'UTF-8')
     }
 }
