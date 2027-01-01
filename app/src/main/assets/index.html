@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>КиноДом — фильмы и ТВ</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--panel:#101621;--panel2:#141d2a;--line:#253146;--text:#f4f6fb;--muted:#9ba8bb;--blue:#477cff;--blue2:#74a0ff;--gold:#ffc857;--green:#44d49b;--red:#ff7180;--radius:16px}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}button,input,select{font:inherit}button{color:inherit}.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;padding:12px clamp(16px,3vw,42px);background:rgba(8,11,18,.94);backdrop-filter:blur(14px);border-bottom:1px solid #ffffff12}.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}.brand-mark{display:grid;place-items:center;width:38px;height:38px;background:linear-gradient(145deg,#2767ff,#a546eb);border-radius:12px;font-size:21px}.brand h1{margin:0;font-size:18px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500}.nav{display:flex;gap:5px}.nav button,.filter,.genre,.ghost,.icon-btn,.add-btn,.quality-btn{border:1px solid transparent;background:none;border-radius:11px;padding:9px 13px;color:var(--muted);cursor:pointer}.nav button:hover,.filter:hover,.genre:hover,.ghost:hover,.icon-btn:hover{background:#ffffff0b;color:var(--text)}.nav button.active,.filter.active,.genre.active{color:white;background:#243b66;border-color:#426cbb}.searchbox{margin-left:auto;position:relative;min-width:190px;width:min(25vw,330px)}.searchbox input,.field input,.field select{width:100%;background:#111925;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:10px 13px;outline:none}.searchbox input:focus,.field input:focus,.field select:focus{border-color:var(--blue)}.icon-btn{border-color:var(--line);white-space:nowrap}.page{max-width:1600px;margin:auto;padding:clamp(16px,3vw,42px)}.view{display:none}.view.active{display:block}.hero{min-height:230px;position:relative;overflow:hidden;display:flex;align-items:end;padding:clamp(22px,4vw,48px);border:1px solid #ffffff12;border-radius:24px;background:radial-gradient(ellipse at 78% 40%,#7159e0aa,transparent 30%),radial-gradient(ellipse at 70% 100%,#2565bf88,transparent 38%),linear-gradient(115deg,#19243a,#12101d 55%,#211130);margin-bottom:28px}.hero:after{content:"КИНО";position:absolute;right:4%;top:5%;font-size:clamp(66px,14vw,190px);font-weight:900;letter-spacing:-.08em;color:#ffffff08;pointer-events:none}.hero-content{position:relative;z-index:1;max-width:680px}.eyebrow{color:#b9caff;text-transform:uppercase;letter-spacing:.13em;font-size:12px;font-weight:750}.hero h2{font-size:clamp(27px,4vw,48px);line-height:1.05;margin:10px 0}.hero p{color:#c7d0e0;margin:8px 0 18px;max-width:650px}.primary{border:0;background:linear-gradient(120deg,#3979ff,#704df4);padding:11px 18px;border-radius:12px;color:white;cursor:pointer;font-weight:700;box-shadow:0 8px 28px #3979ff33}.primary:hover{filter:brightness(1.13)}.section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:24px 0 14px}.section-head h2{font-size:clamp(20px,2.5vw,28px);margin:0}.subtle{color:var(--muted);font-size:13px}.filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.filter,.genre{padding:8px 12px;border-color:var(--line);background:#111722;font-size:14px}.genre{border-radius:999px}.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:18px}.movie-card{min-width:0;position:relative;background:#111722;border:1px solid #ffffff0d;border-radius:15px;overflow:hidden;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}.movie-card:hover{transform:translateY(-3px);border-color:#527cdfaa;box-shadow:0 12px 34px #0008}.poster{position:relative;aspect-ratio:2/3;overflow:hidden;background:linear-gradient(145deg,#24364f,#1c1729);display:grid;place-items:center}.poster img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}.poster-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;background:radial-gradient(ellipse at 50% 15%,#89baff66,transparent 39%),linear-gradient(145deg,#23395b,#10131d 60%,#3b254a);font-weight:850;font-size:20px;letter-spacing:.02em;text-shadow:0 3px 14px #000}.poster-badge{position:absolute;left:9px;top:9px;padding:4px 7px;border-radius:6px;background:#0b101bd9;border:1px solid #ffffff27;font-size:10px;color:#d9e5ff;font-weight:800}.movie-info{padding:11px 11px 13px}.movie-title{font-weight:750;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}.movie-meta{color:var(--muted);font-size:12px;margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}.tag{border:1px solid #ffffff15;padding:2px 6px;border-radius:5px}.channel-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.channel{display:flex;align-items:center;gap:12px;padding:11px;background:#111722;border:1px solid #ffffff0e;border-radius:13px;cursor:pointer}.channel:hover{border-color:#527cdfaa;background:#172033}.channel-logo,.channel-placeholder{width:48px;height:38px;flex:none;object-fit:contain;border-radius:7px;background:#0a0e15}.channel-placeholder{display:grid;place-items:center;color:#c4d0e4;font-weight:800}.channel-name{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.channel-group{color:var(--muted);font-size:12px}.channel-fav{margin-left:auto;background:none;border:0;color:#8793a8;font-size:20px;cursor:pointer}.channel-fav.on{color:var(--gold)}.viewbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.views-status{color:var(--muted);font-size:13px;margin-left:auto}.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:50px 18px;border:1px dashed #303c50;border-radius:14px}.settings{position:fixed;inset:0;z-index:15;background:#000a;display:grid;place-items:center;padding:16px}.settings.hidden,.watch.hidden{display:none}.settings-box{width:min(620px,100%);max-height:90dvh;overflow:auto;background:#111722;border:1px solid var(--line);border-radius:20px;padding:22px}.settings-box h2{margin:0 0 10px}.settings-box h3{margin:24px 0 8px;font-size:15px}.settings-box p{font-size:13px;color:var(--muted);margin:6px 0 12px}.field{margin:10px 0}.field label{display:block;color:#c6d1e3;font-size:13px;margin-bottom:5px}.field input,.field select{padding:11px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.add-btn{background:#263f70;color:white;border:1px solid #496ca7;font-weight:700}.ghost{border:1px solid var(--line)}.settings-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.watch{position:fixed;inset:0;z-index:20;background:#05070b;display:flex;flex-direction:column}.watch-head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#101621;border-bottom:1px solid var(--line)}.watch-title{font-weight:750;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quality-select{max-width:170px;background:#172131;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px}.watch-body{flex:1;min-height:0;display:grid;place-items:center;position:relative;background:#000}.watch-body video,.watch-body iframe{width:100%;height:100%;max-height:100%;object-fit:contain;border:0;background:#000}.watch-message{position:absolute;bottom:12px;left:12px;background:#111c;color:#d7e1f3;font-size:13px;padding:7px 10px;border-radius:8px;pointer-events:none}.statusbar{min-height:35px;padding:7px 14px;color:var(--muted);font-size:13px;background:#101621}.statusbar.error{color:var(--red)}.watch-source{padding:9px 14px;background:#101621;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.watch-source a{color:#a9c4ff}.focusable:focus-visible,button:focus-visible,input:focus-visible,.movie-card:focus-visible,.channel:focus-visible{outline:3px solid #8cb1ff;outline-offset:3px;box-shadow:0 0 0 5px #527cff44}.tv-mode .topbar{padding-top:18px;padding-bottom:18px}.tv-mode button,.tv-mode .filter,.tv-mode .genre,.tv-mode input{font-size:18px;min-height:48px}.tv-mode .movie-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}.tv-mode .movie-title{font-size:18px}.tv-mode .channel{padding:16px}.tv-mode .brand h1{font-size:22px}@media(max-width:760px){.topbar{flex-wrap:wrap;gap:10px;padding:10px 14px}.brand{margin-right:auto}.nav{order:3;width:100%;justify-content:space-between}.nav button{flex:1;padding:9px 6px;font-size:14px}.searchbox{order:2;width:100%;min-width:0}.icon-btn{order:2}.page{padding:14px}.hero{min-height:210px;border-radius:17px}.movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.movie-info{padding:9px}.movie-title{font-size:14px;min-height:36px}.movie-meta{font-size:11px}.poster-badge{font-size:9px}.channel-list{grid-template-columns:1fr}.views-status{width:100%;margin:0}.watch-head{gap:7px;padding:8px}.watch-title{font-size:14px}.quality-select{max-width:120px;font-size:13px}}@media(min-width:1200px){.page{padding-top:32px;padding-bottom:50px}.movie-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+body{padding-left:92px;background:radial-gradient(ellipse at 90% 0,#1b1f4a55,transparent 45%),var(--bg)}
+.nav{position:fixed;left:0;top:0;bottom:0;width:92px;z-index:8;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 8px;background:#0b0f18f2;border-right:1px solid #ffffff14;overflow:auto}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;font-size:11px;border-radius:16px}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.active{background:linear-gradient(135deg,#3979ff,#704df4);border-color:transparent}
+.nav button:focus-visible{transform:scale(1.08)}
+.now{display:flex;gap:16px;align-items:center;white-space:nowrap}.now b{font-size:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.tile{height:112px;border:1px solid #ffffff1c;border-radius:18px;text-align:left;padding:16px;display:flex;align-items:end;font-weight:800;font-size:18px;cursor:pointer;transition:transform .15s}
+.tile:focus-visible,.tile:hover{transform:scale(1.05)}
+.t1{background:linear-gradient(135deg,#8a3b12,#2a1608)}.t2{background:linear-gradient(135deg,#4b3bd1,#1b1545)}.t3{background:linear-gradient(135deg,#1667a8,#08233d)}.t4{background:linear-gradient(135deg,#12806a,#06302a)}.t5{background:linear-gradient(135deg,#a3233f,#340a15)}
+.weather{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.wcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.wcard b{display:block;font-size:24px}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.cam{background:linear-gradient(135deg,#17233a,#111722);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;cursor:pointer;font-weight:700}.cam:before{content:"● LIVE";display:block;color:var(--red);font-size:11px;margin-bottom:8px}
+.controls{display:flex;gap:8px;align-items:center;padding:8px 14px;background:#101621}.controls input{flex:1;min-width:60px}
+[hidden]{display:none!important}
+@media(max-width:760px){body{padding-left:0;padding-bottom:76px}.nav{top:auto;right:0;width:auto;flex-direction:row;justify-content:space-between;gap:0;padding:4px}.nav button{flex:1;min-width:0;font-size:9px}.now{order:2}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Разделы">
+  <button data-view="home" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></button>
+  <button data-view="ftp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><circle cx="7" cy="7" r="1"/><circle cx="7" cy="17" r="1"/></svg><span>Кинотека</span></button>
+  <button data-view="tv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM8 3l4 4 4-4"/></svg><span>ТВ</span></button>
+  <button data-view="cams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/></svg><span>Камеры</span></button>
+  <button data-view="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg><span>Избранное</span></button>
+  <button id="settingsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg><span>Настройки</span></button>
+</nav>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">▶</div><div><h1>КиноДом</h1><small>Фильмы и телевидение</small></div></div>
+  <div class="searchbox"><input id="search" type="search" placeholder="Найти канал или фильм…" autocomplete="off" aria-label="Поиск"></div>
+  <button class="icon-btn" id="tvModeBtn" title="Крупный интерфейс для телевизора">TV</button>
+  <div class="now"><span id="weatherChip">Щецин …</span><b id="clock"></b></div>
+</header>
+<main class="page">
+  <section class="view active" id="view-home">
+    <section class="hero"><div class="hero-content"><div class="eyebrow" id="today"></div><h2 id="greeting">КиноДом</h2><p>Кино, телевидение и камеры Щецина на одном экране.</p></div></section>
+    <div class="tiles"><button class="tile t3" data-go="ftp">Кинотека</button><button class="tile t4" data-go="cams">Камеры Щецина</button><button class="tile t2" data-go="tv">Телевидение</button></div>
+    <div class="section-head"><div><h2>Погода в Щецине</h2><div class="subtle" id="weatherState">Загружаем…</div></div></div>
+    <div class="weather" id="weather"></div>
+  </section>
+  <section class="view" id="view-ftp">
+    <div class="section-head"><div><h2>Кинотека</h2><div class="subtle" id="ftpStatus">Сайты для просмотра фильмов</div></div></div>
+    <div class="filters" id="ftpServers"></div>
+    <div class="movie-grid" id="ftpGrid"></div>
+  </section>
+  <section class="view" id="view-cams">
+    <div class="section-head"><div><h2>Камеры в прямом эфире</h2><div class="subtle">Источник: lantech.com.pl</div></div></div>
+    <div id="camList"></div>
+  </section>
+  <section class="view" id="view-tv">
+    <div class="section-head"><div><h2>Телевизионные каналы</h2><div class="subtle">Россия, открытый плейлист iptv-org</div></div></div>
+    <div class="viewbar" id="tvFilters">
+      <button class="filter active" data-tab="all">Все</button>
+      <button class="filter" data-tab="fav">Избранное</button>
+      <span class="views-status" id="channelCount">Загрузка каналов…</span>
+    </div>
+    <div class="channel-list" id="channelList"><div class="empty">Загрузка каналов…</div></div>
+  </section>
+  <section class="view" id="view-favorites">
+    <div class="section-head"><div><h2>Избранное</h2><div class="subtle">Сохранено только на этом устройстве</div></div></div>
+    <div class="channel-list" id="favoriteChannels"></div>
+  </section>
+</main>
+<div class="settings hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="settings-box"><h2 id="settingsTitle">Настройки</h2>
+    <h3>Телевизионные плейлисты</h3>
+    <p>TV-плейлисты подключаются автоматически. Дополнительные — необязательны.</p>
+    <div class="row">
+      <div class="field"><label for="customPlaylistUrl">Свой M3U (необязательно)</label><input id="customPlaylistUrl" placeholder="https://…/playlist.m3u"></div>
+      <button class="add-btn" id="addPlaylistBtn">Добавить</button>
+    </div>
+    <h3>Качество и TV</h3>
+    <p>Плеер автоматически выбирает лучшее качество. На Android TV доступ зависит от WebView. Включите TV-режим в верхней панели для крупного интерфейса.</p>
+    <div hidden><div class="field"><label for="maxQuality">Качество</label><select id="maxQuality"><option value="9999">Максимальное</option><option value="1080">1080p</option><option value="720">720p</option></select></div></div>
+    <div class="settings-actions"><button class="ghost" id="closeSettingsBtn">Закрыть</button></div>
+  </div>
+</div>
+<div class="watch hidden" id="watchScreen" role="dialog" aria-modal="true" aria-label="Видеоплеер">
+  <div class="watch-head"><button class="icon-btn" id="closeWatch" aria-label="Закрыть плеер">← Назад</button><div class="watch-title" id="watchTitle">Выберите фильм</div><select class="quality-select" id="qualitySelect" aria-label="Качество видео" title="Качество"></select><a class="icon-btn" id="sourceLink" hidden href="https://archive.org" target="_blank" rel="noopener noreferrer">Источник ↗</a></div>
+  <div class="watch-body" id="watchBody"><video id="video" playsinline preload="metadata"></video><iframe id="ytFrame" title="Видеоплеер" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe><div class="watch-message" id="watchMessage"></div></div>
+  <div class="controls" id="controls"><button class="icon-btn" id="cBack">−10 с</button><button class="icon-btn" id="cPlay">⏯</button><button class="icon-btn" id="cFwd">+10 с</button><input type="range" id="cSeek" min="0" max="1000" value="0" aria-label="Перемотка"><span id="cTime">0:00</span><button class="icon-btn" id="cFull">⛶</button></div>
+  <div class="statusbar" id="watchStatus">Выберите видео</div>
+  <div class="watch-source" id="watchSource">Смотрите только материалы, доступные из выбранного источника.</div>
+</div>
+<script>
+'use strict';
+
+// ============ КОНСТАНТЫ ============
+const IA = 'https://archive.org';
+const PD_LICENSES = ['http://creativecommons.org/licenses/publicdomain/','http://creativecommons.org/publicdomain/mark/1.0/'];
+const IPTV = 'https://iptv-org.github.io/iptv/';
+const PLAYLISTS = [{url:'https://iptv-org.github.io/iptv/countries/ru.m3u', country:'ru'}];
+const TV_NAMES = {ru:'Россия',md:'Молдова',pl:'Польша',ua:'Украина',by:'Беларусь',kz:'Казахстан',rus:'На русском',movies:'Кино',doc:'Документальные',kids:'Детские',music:'Музыка',news:'Новости',de:'Германия',general:'Общие',entertainment:'Развлечения',series:'Сериалы',comedy:'Юмор',sports:'Спорт'};
+const L = 'https://lantech.com.pl';
+const CAMS = {
+  'Щецин':[['Brama Portowa','/_lantech/kamery_nowex6.php?cam=bramaportowa'],['Wały Chrobrego','/_lantech/kamery_nowe.php?cam=zuw'],['Wały Chrobrego 2','/_lantech/kamery_nowe.php?cam=walyzmariny'],['Panorama','/live-szczecin-szczecin-panorama/'],['Река Одра (6 камер)','/widok-na-rzeke-odre-6-kamer/'],['Łasztownia и Marina','/_lantech/kamery_nowe.php?cam=lasztownia'],['Lastadia, бульвары','/_lantech/kamery_nowe.php?cam=lastadiabulwary'],['Most Długi','/_lantech/kamery_nowe.php?cam=katedra2'],['Plac Rodła','/_lantech/kamery_nowe.php?cam=pazim1'],['Wyzwolenia','/_lantech/kamery_nowe.php?cam=pazim2'],['Базилика','/_lantech/kamery_nowe.php?cam=katedra1'],['Wieża Bismarcka','/_lantech/kamery_nowe.php?cam=wiezabismarka'],['Каток Enea Arena','/szczecin-kamery-na-zywo-lodowisko-przy-netto-arenie/'],['Lantech TV','/liveszczecin/tv-lantech/']],
+  'Море':[['Świnoujście, пляж','/kamera-na-zywo-swinoujscie-port-plaza/'],['Świnoujście, порт','/kamera-na-zywo-swinoujscie-port/'],['Międzyzdroje, панорама','/live-szczecin/kamery-na-zywo-miedzyzdroje-panorama/'],['Dziwnów, пляж','/kamery-na-zywo-dziwnow-plaza/']]
+};
+
+// ============ ХЕЛПЕРЫ ============
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const store = {
+  read(k,fallback){try{return JSON.parse(localStorage.getItem(k)||'null')??fallback}catch{return fallback}},
+  write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+const dead = new Set(store.read('kinodom_dead',[]));
+const favChannels = new Set(store.read('kinodom_fav_channels_v1',[]));
+
+// ============ СОСТОЯНИЕ ============
+let channels = [], hls = null, activeView = 'home', tvTab = 'all';
+let currentMovie = null, currentChannel = null, currentVariants = [];
+let channelLimit = 200, shown = [];
+let metadataCache = new Map();
+let openServer = null;   // активный источник в «Кинотеке»
+let openBusy = false;
+
+// ============ DOM ============
+const els = {
+  watch: $('#watchScreen'), video: $('#video'), frame: $('#ytFrame'),
+  status: $('#watchStatus'), message: $('#watchMessage'),
+  title: $('#watchTitle'), quality: $('#qualitySelect'),
+  sourceLink: $('#sourceLink'), source: $('#watchSource'),
+  channelList: $('#channelList'), channelCount: $('#channelCount'),
+  search: $('#search')
+};
+
+// ============ НАВИГАЦИЯ ============
+function setView(name) {
+  activeView = name;
+  $$('.nav button[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
+  if (name === 'tv') renderChannels();
+  if (name === 'favorites') renderFavorites();
+  if (name === 'ftp') initKinoTab();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ============ ПЛЕЕР ============
+function setWatchStatus(text, error=false){
+  els.status.textContent = text;
+  els.status.classList.toggle('error', error);
+}
+function stopMedia(){
+  if (hls) { hls.destroy(); hls = null; }
+  els.video.pause();
+  els.video.removeAttribute('src');
+  els.video.load();
+  els.frame.removeAttribute('src');
+  els.frame.style.display = 'none';
+  els.video.style.display = 'none';
+  currentVariants = [];
+  els.quality.replaceChildren();
+}
+function openWatch(title, sourceUrl){
+  els.watch.classList.remove('hidden');
+  els.title.textContent = title;
+  els.sourceLink.href = sourceUrl || 'https://archive.org';
+  els.message.textContent = '';
+  setWatchStatus('Подключение к источнику…');
+  document.body.style.overflow = 'hidden';
+  $('#closeWatch').focus();
+}
+function closeWatch(){
+  stopMedia();
+  els.watch.classList.add('hidden');
+  document.body.style.overflow = '';
+  currentMovie = null;
+  currentChannel = null;
+}
+function qualityLabel(v){ return v.label || 'Авто'; }
+
+function playVariant(v) {
+  if (!v) return;
+  const available = currentVariants;
+  stopMedia();
+  currentVariants = available;
+  els.video.style.display = 'block';
+  els.quality.replaceChildren(...currentVariants.map((variant,i)=>{
+    const o = document.createElement('option');
+    o.value = String(i); o.textContent = qualityLabel(variant);
+    return o;
+  }));
+  const selected = currentVariants.indexOf(v);
+  if (selected >= 0) els.quality.value = String(selected);
+  const is4k = v.height >= 2100;
+  const isHls = /\.m3u8(?:\?|$)/i.test(v.url);
+
+  if (isHls && window.Hls && Hls.isSupported()) {
+    hls = new Hls();
+    hls.loadSource(v.url);
+    hls.attachMedia(els.video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => els.video.play().catch(() => setWatchStatus('Нажмите ▶ на видео.')));
+    hls.on(Hls.Events.ERROR, (_,d) => { if (d.fatal) setWatchStatus('Источник временно недоступен.', true); });
+  } else {
+    els.video.src = v.url;
+    els.video.load();
+    els.video.play().catch(() => setWatchStatus('Нажмите ▶ на видео.'));
+  }
+  setWatchStatus(`Загружается ${qualityLabel(v)}${is4k?' · 4K':''}`);
+  els.video.onplaying = () => setWatchStatus(`Воспроизведение · ${qualityLabel(v)}${is4k?' · 4K':''}`);
+  els.video.onerror = () => setWatchStatus('Не удалось воспроизвести. Формат или источник недоступен.', true);
+  els.video.onloadedmetadata = () => {
+    if (els.video.videoHeight) {
+      els.message.textContent = `Разрешение источника: ${els.video.videoWidth}×${els.video.videoHeight}`;
+      setTimeout(() => { els.message.textContent = ''; }, 5000);
+    }
+  };
+}
+
+function safeFileUrl(id, name) {
+  return `${IA}/download/${encodeURIComponent(id)}/${String(name).split('/').map(encodeURIComponent).join('/')}`;
+}
+
+async function fetchMovieVariants(f) {
+  if (f.url) return [{label:'Авто', width:0, height:0, url:f.url, name:f.url}];
+  if (metadataCache.has(f.id)) return metadataCache.get(f.id);
+  const cached = store.read(`kinodom_meta3_${f.id}`, null);
+  if (cached && cached.variants?.length) { metadataCache.set(f.id, cached.variants); return cached.variants; }
+  const res = await fetch(`${IA}/metadata/${encodeURIComponent(f.id)}`);
+  if (!res.ok) throw new Error('Не удалось получить карточку видео');
+  const data = await res.json();
+  const license = String(data.metadata?.licenseurl || '');
+  if (!PD_LICENSES.includes(license)) throw new Error('У фильма нет открытой лицензии');
+  const files = (data.files || []).filter(x => /\.mp4$/i.test(x.name||'') && !/sample|trailer|preview|thumb/i.test(x.name||''));
+  let variants = files.map(x => {
+    const h = parseInt(x.height, 10) || 0;
+    return {
+      label: h>=2100?'4K':h>=1400?'1440p':h>=1000?'1080p':h>=700?'720p':h?`${h}p`:'Авто',
+      width: parseInt(x.width,10)||0, height: h,
+      url: safeFileUrl(f.id, x.name), name: x.name, size: Number(x.size)||0
+    };
+  }).sort((a,b) => (b.height-a.height) || (b.size-a.size));
+  if (!variants.length) throw new Error('В архиве нет подходящего MP4');
+  metadataCache.set(f.id, variants);
+  store.write(`kinodom_meta3_${f.id}`, {variants});
+  return variants;
+}
+
+async function playMovie(f) {
+  if (window.Native && window.Native.postMessage) return playNative(f);
+  currentMovie = f;
+  currentChannel = null;
+  openWatch(f.title, f.archive || 'https://archive.org');
+  els.source.innerHTML = `Источник: <a href="${esc(f.archive||'https://archive.org')}" target="_blank" rel="noopener noreferrer">Internet Archive</a>`;
+  setWatchStatus('Проверяем варианты видео…');
+  try {
+    currentVariants = await fetchMovieVariants(f);
+    const best = currentVariants[0];
+    if (!best) throw new Error('Видео не найдено');
+    els.quality.disabled = currentVariants.length < 2;
+    playVariant(best);
+  } catch (e) {
+    console.error(e);
+    stopMedia();
+    els.frame.style.display = 'block';
+    if (f.id) {
+      els.frame.src = `${IA}/embed/${encodeURIComponent(f.id)}`;
+      setWatchStatus('Открыт встроенный плеер архива.');
+    } else {
+      setWatchStatus(e.message || 'Не удалось запустить видео.', true);
+    }
+  }
+}
+
+function send(msg){ window.Native.postMessage(JSON.stringify(msg)); }
+function openExt(url){ if (window.Native) send({type:'external', url}); else window.open(url,'_blank','noopener'); }
+
+async function playNative(f) {
+  try {
+    const all = await fetchMovieVariants(f);
+    const maxEl = $('#maxQuality');
+    const max = Number(maxEl ? maxEl.value : 9999);
+    const fit = all.filter(v => v.height <= max);
+    send({type:'play', title:f.title, urls:(fit.length?fit:all).map(v=>v.url), live:false});
+  } catch (e) {
+    console.warn(e);
+    if (f.id) send({type:'web', url:`${IA}/embed/${encodeURIComponent(f.id)}`});
+    else alert(e.message);
+  }
+}
+
+// ============ INTERNET ARCHIVE (КИНОТЕКА) ============
+// Internet Archive источники удалены по запросу — вкладка «Кинотека» только FTP
+
+// ============ FTP-СЕРВЕРЫ ============
+const FTP_SERVERS = [
+  // --- Свежие 2025 ---
+  { id:'ftp-why2025',  name:'WHY2025 (кино)',  host:'151.217.181.231',  port:21,   user:'why',       pass:'why2025',         path:'/' },
+  { id:'ftp-random',   name:'Random Stuff',    host:'151.217.176.28',   port:21,   user:'anonymous', pass:'anon@',           path:'/' },
+  { id:'ftp-yolo',     name:'Yolocation 108TB',host:'ftp.yolocation.nl',port:21,   user:'anonymous', pass:'anon@',           path:'/' },
+  { id:'ftp-yolo-ip',  name:'Yolocation 24',   host:'151.217.191.250',  port:21,   user:'anonymous', pass:'anon@',           path:'/24/' },
+  { id:'ftp-copy',     name:'CopyParty 2TB',   host:'151.217.137.46',   port:3923, user:'',          pass:'',                path:'/' },
+  // --- Средней свежести ---
+  { id:'ftp-87',       name:'Фильмы 87.240.58.130',    host:'87.240.58.130',           port:21, user:'anonymous', pass:'anon@',           path:'/' },
+  { id:'ftp-213',      name:'Аниме/ужасы 213.148.30.212', host:'213.148.30.212',        port:21, user:'anonymous', pass:'anon@',           path:'/' },
+  { id:'ftp-85',       name:'Игры/фильмы 85.30.192.39',   host:'85.30.192.39',         port:21, user:'anonymous', pass:'anon@',           path:'/' },
+  { id:'ftp-tuapse',   name:'Tuapse Media',            host:'ftp.tuapse.ru',           port:21, user:'anonymous', pass:'anon@',           path:'/' },
+  { id:'ftp-rootshell',name:'RootShell Goodies',       host:'ftp.goodies.rootshell.ru',port:21, user:'anonymous', pass:'anon@',           path:'/pub/' },
+  { id:'ftp-iskra',    name:'Iskratelecom',            host:'dyor.iskratelecom.ru',    port:21, user:'anonymous', pass:'anon@',           path:'/' },
+  { id:'ftp-startrek', name:'StarTrek FTP',            host:'ftp.startrekftp.ru',      port:21, user:'anonymous', pass:'anon@',           path:'/' },
+  // --- Архивные ---
+  { id:'ftp-37-17',    name:'Кино-архив 37.17.34.21:8882', host:'37.17.34.21',   port:8882, user:'Films',    pass:'j9W8B8Hx',      path:'/' },
+  { id:'ftp-80-87',    name:'DVD-фильмы 80.87.145.35',     host:'80.87.145.35',  port:21,   user:'totaldvd', pass:'uGRInDB2',      path:'/' },
+  { id:'ftp-finalmov', name:'FinalMov 202.207.240.119',    host:'202.207.240.119', port:21, user:'finalmov', pass:'finalmov',      path:'/' },
+  { id:'ftp-219',      name:'Archive 219.157.126.10',      host:'219.157.126.10', port:21, user:'anonymous',pass:'anon@',         path:'/' },
+  { id:'ftp-202-102',  name:'Archive 202.102.234.88',      host:'202.102.234.88', port:21, user:'anonymous',pass:'anon@',         path:'/' },
+  { id:'ftp-wolf',     name:'Wolf2000',                    host:'ftp.wolf2000.com',port:21,user:'down',     pass:'fox**fox**down',path:'/' },
+  { id:'ftp-61-172',   name:'Archive 61.172.246.20:22',    host:'61.172.246.20',  port:22, user:'anonymous',pass:'anon@',         path:'/' },
+  { id:'ftp-202-198',  name:'Archive 202.198.136.165',     host:'202.198.136.165',port:21, user:'anonymous',pass:'download',      path:'/' },
+  // --- Академические (точно живые, без фильмов — для проверки) ---
+  { id:'ftp-funet',    name:'Funet (Финляндия)',   host:'ftp.funet.fi',    port:21, user:'anonymous', pass:'anon@', path:'/' },
+  { id:'ftp-lysator',  name:'Lysator (Швеция)',    host:'ftp.lysator.liu.se', port:21, user:'anonymous', pass:'anon@', path:'/' },
+  { id:'ftp-sunet',    name:'Sunet (Швеция)',      host:'ftp.sunet.se',    port:21, user:'anonymous', pass:'anon@', path:'/' },
+  { id:'ftp-nluug',    name:'NLUUG (Нидерланды)',  host:'ftp.nluug.nl',    port:21, user:'anonymous', pass:'anon@', path:'/' },
+  { id:'ftp-icm',      name:'ICM (Польша)',        host:'ftp.icm.edu.pl',  port:21, user:'anonymous', pass:'anon@', path:'/' }
+];
+
+const USER_SERVERS_KEY = 'kinodom_open_servers';
+const CORS_PROXIES = [
+  u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  u => `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`
+];
+const VIDEO_RE = /\.(mp4|webm|m4v|mov|mkv|avi|ts|m2ts|mpg|mpeg|wmv|flv|ogv)$/i;
+const HLS_RE = /\.m3u8(?:\?|$)/i;
+
+function userServers(){ return store.read(USER_SERVERS_KEY, []); }
+function httpBase(s){ return `http://${s.host}${(s.port||80)===80?'':':'+s.port}`; }
+function ftpLink(s, path){
+  const p = path || s.path || '/';
+  return `ftp://${encodeURIComponent(s.user || 'anonymous')}:${encodeURIComponent(s.pass || '')}@${s.host}:${s.port}${p}`;
+}
+
+async function proxyFetch(url, timeoutMs=15000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, {cache:'no-store', signal: ctrl.signal});
+    if (r.ok) return await r.text();
+  } catch {} finally { clearTimeout(t); }
+  let lastErr;
+  for (const mk of CORS_PROXIES) {
+    const c = new AbortController();
+    const t2 = setTimeout(() => c.abort(), timeoutMs);
+    try {
+      const r = await fetch(mk(url), {cache:'no-store', signal: c.signal});
+      if (r.ok) return await r.text();
+      lastErr = new Error('HTTP ' + r.status);
+    } catch (e) { lastErr = e; } finally { clearTimeout(t2); }
+  }
+  throw lastErr || new Error('Прокси не отвечают');
+}
+
+function parseListing(html, baseUrl) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const out = [], seen = new Set();
+  for (const a of doc.querySelectorAll('a[href]')) {
+    const href = a.getAttribute('href');
+    if (!href || href.startsWith('?') || href === '/' || href === '#' || /^(mailto|javascript):/i.test(href)) continue;
+    let abs, name;
+    try {
+      abs = new URL(href, baseUrl).href;
+      name = decodeURIComponent(new URL(abs).pathname.split('/').filter(Boolean).pop() || '');
+    } catch { continue; }
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    const isDir = href.endsWith('/');
+    if (!isDir && !VIDEO_RE.test(name)) continue;
+    if (/^\.|~$|\.(part|tmp|crdownload|aria2)$/i.test(name)) continue;
+    out.push({ name, abs, isDir });
+  }
+  return out;
+}
+
+async function ftpTryHttp(server, path) {
+  const url = `http://${server.host}${server.port === 80 ? '' : ':' + server.port}${path}`;
+  try {
+    const r = await fetch(url, {cache:'no-store'});
+    if (r.ok) {
+      const text = await r.text();
+      if (/<a\s/i.test(text)) return {ok:true, html:text, url};
+    }
+  } catch {}
+  for (const mk of CORS_PROXIES) {
+    try {
+      const r = await fetch(mk(url), {cache:'no-store'});
+      if (!r.ok) continue;
+      let text = await r.text();
+      try { const j = JSON.parse(text); if (j.contents) text = j.contents; } catch {}
+      if (/<a\s/i.test(text)) return {ok:true, html:text, url};
+    } catch {}
+  }
+  return {ok:false};
+}
+
+async function ftpLoad(server, path) {
+  if (openBusy) return;
+  openBusy = true;
+  const status = $('#ftpStatus'), grid = $('#ftpGrid');
+  path = path || server.path || '/';
+  status.textContent = `FTP: ${server.name} · ${path} — пробуем…`;
+  grid.replaceChildren();
+  try {
+    // 1. Native bridge
+    if (window.Native && typeof window.Native.ftpList === 'function') {
+      try {
+        const raw = await window.Native.ftpList(server.host, server.port, server.user, server.pass, path);
+        const items = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        renderFtpItems(items, server, path);
+        return;
+      } catch (e) {
+        console.warn('Native FTP error:', e);
+      }
+    }
+    // 2. HTTP на том же хосте
+    const http = await ftpTryHttp(server, path);
+    if (http.ok) {
+      const items = parseListing(http.html, http.url);
+      renderFtpItems(items, server, path);
+      return;
+    }
+    // 3. Диагностика
+    ftpShowError(server, path);
+  } finally {
+    openBusy = false;
+  }
+}
+
+function renderFtpItems(items, server, path) {
+  const status = $('#ftpStatus'), grid = $('#ftpGrid');
+  const dirs = items.filter(i => i.isDir).sort((a,b) => a.name.localeCompare(b.name,'ru'));
+  const files = items.filter(i => !i.isDir).sort((a,b) => a.name.localeCompare(b.name,'ru'));
+  status.textContent = `${server.name} · ${path} · папок: ${dirs.length}, видео: ${files.length}`;
+  if (!items.length) { grid.innerHTML = '<div class="empty">Пусто.</div>'; return; }
+
+  const frag = document.createDocumentFragment();
+  if (path !== '/' && path !== '') {
+    const up = document.createElement('button');
+    up.className = 'tile t3';
+    up.style.cssText = 'height:80px;font-size:14px;padding:12px;text-align:left';
+    up.textContent = '⬆ Наверх';
+    const parent = path.replace(/[^/]+\/?$/, '') || '/';
+    up.onclick = () => ftpLoad(server, parent);
+    frag.appendChild(up);
+  }
+  for (const d of dirs) {
+    const b = document.createElement('button');
+    b.className = 'tile t2';
+    b.style.cssText = 'height:80px;font-size:14px;padding:12px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    b.textContent = '📁 ' + d.name; b.title = d.name;
+    const child = (path.replace(/\/$/, '') + '/' + d.name + '/');
+    b.onclick = () => ftpLoad(server, child);
+    frag.appendChild(b);
+  }
+  for (const f of files) {
+    const title = f.name.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' ').trim();
+    const card = document.createElement('article');
+    card.className = 'movie-card'; card.tabIndex = 0;
+    card.setAttribute('role','button');
+    card.onclick = () => {
+      if (f.abs) {
+        // HTTP-ссылка
+        currentMovie = { title, url: f.abs, isHls: HLS_RE.test(f.abs), source: server.name };
+        currentChannel = null;
+        openWatch(title, f.abs);
+        els.source.innerHTML = `Источник: <a href="${esc(f.abs)}" target="_blank" rel="noopener noreferrer">${esc(server.name)}</a>`;
+        currentVariants = [{label:'Файл', width:0, height:0, url:f.abs, name:f.abs}];
+        els.quality.disabled = true;
+        playVariant(currentVariants[0]);
+      } else if (window.Native && typeof window.Native.ftpPlay === 'function') {
+        window.Native.ftpPlay(server.host, server.port, server.user, server.pass, path, f.name);
+      }
+    };
+    const poster = document.createElement('div');
+    poster.className = 'poster';
+    const art = document.createElement('div');
+    art.className = 'poster-art'; art.textContent = title;
+    poster.appendChild(art);
+    const badge = document.createElement('span');
+    badge.className = 'poster-badge'; badge.textContent = 'FTP';
+    poster.appendChild(badge);
+    card.appendChild(poster);
+    const info = document.createElement('div');
+    info.className = 'movie-info';
+    info.innerHTML = `<div class="movie-title">${esc(f.name)}</div>
+      <div class="movie-meta"><span class="tag">${esc(server.name)}</span></div>`;
+    card.appendChild(info);
+    frag.appendChild(card);
+  }
+  grid.appendChild(frag);
+}
+
+function ftpShowError(server, path) {
+  const grid = $('#ftpGrid');
+  const url = ftpLink(server, path);
+  $('#ftpStatus').textContent = `❌ ${server.name} — недоступен`;
+  grid.innerHTML = `<div class="empty" style="grid-column:1/-1;padding:32px;text-align:left;line-height:1.7">
+    <b style="font-size:20px">${esc(server.name)}</b>
+    <p style="color:#9ba8bb;margin:10px 0">
+      <b>Хост:</b> ${esc(server.host)}:${server.port}<br>
+      <b>Логин:</b> ${esc(server.user || 'anonymous')}<br>
+      <b>Путь:</b> ${esc(path)}
+    </p>
+    <p style="margin:16px 0"><b>Почему не работает в браузере:</b><br>
+    • Chrome/Firefox/Edge удалили FTP в 2021<br>
+    • HTTP-порт 80 закрыт или не отвечает<br>
+    • CORS-прокси не пропускают FTP-порты</p>
+    <p style="margin:16px 0"><b>Проверить через FileZilla:</b><br>
+    1. FileZilla → «Быстрое соединение»<br>
+    2. Хост: <code>ftp://${esc(server.host)}</code>, порт <code>${server.port}</code><br>
+    3. Логин: <code>${esc(server.user||'anonymous')}</code>, пароль: <code>${esc(server.pass||'anon@')}</code></p>
+    <p style="margin:16px 0"><a href="${esc(url)}" class="primary" style="display:inline-block;text-decoration:none;padding:10px 18px">📁 Открыть в FileZilla</a></p>
+    <p style="font-size:12px;color:#6f7d90;margin-top:20px"><b>В Android-приложении:</b> добавьте в Native метод
+      <code style="background:#0a0f18;padding:2px 6px;border-radius:4px">ftpList(host, port, user, pass, path)</code>
+      → JSON <code style="background:#0a0f18;padding:2px 6px;border-radius:4px">[{name, isDir, size}]</code>,
+      и FTP-серверы заработают как родные.</p>
+  </div>`;
+}
+
+async function ftpTestAll() {
+  const status = $('#ftpStatus'), grid = $('#ftpGrid');
+  grid.replaceChildren();
+  status.textContent = 'Проверяем все FTP…';
+  const results = [];
+  for (let i = 0; i < FTP_SERVERS.length; i++) {
+    const s = FTP_SERVERS[i];
+    status.textContent = `Проверка ${i+1}/${FTP_SERVERS.length}: ${s.name}…`;
+    try {
+      const r = await ftpTryHttp(s, s.path || '/');
+      results.push({server: s, alive: r.ok});
+    } catch {
+      results.push({server: s, alive: false});
+    }
+  }
+  const alive = results.filter(r => r.alive).length;
+  status.textContent = `Живых: ${alive} из ${results.length}`;
+  const frag = document.createDocumentFragment();
+  for (const r of results) {
+    const b = document.createElement('button');
+    b.className = 'tile ' + (r.alive ? 't4' : 't5');
+    b.style.cssText = 'height:80px;font-size:13px;padding:12px;text-align:left;overflow:hidden';
+    b.innerHTML = `${r.alive ? '✅' : '❌'} ${esc(r.server.name)}<br><span style="font-weight:400;font-size:11px;opacity:.7">${esc(r.server.host)}:${r.server.port}</span>`;
+    b.onclick = () => {
+      openServer = {...r.server, _kind:'ftp'};
+      renderKinoTabs();
+      ftpLoad(r.server);
+    };
+    frag.appendChild(b);
+  }
+  grid.appendChild(frag);
+}
+
+async function openLoad(server, url) {
+  if (openBusy) return;
+  openBusy = true;
+  const status = $('#ftpStatus'), grid = $('#ftpGrid');
+  status.textContent = `HTTP: ${server.name} · ${url}…`;
+  grid.replaceChildren();
+  try {
+    const html = await proxyFetch(url);
+    const items = parseListing(html, url);
+    renderHttpItems(items, server, url);
+  } catch (e) {
+    status.textContent = '❌ ' + (e.message || 'ошибка');
+    grid.innerHTML = `<div class="empty">${esc(e.message || '')}</div>`;
+  } finally {
+    openBusy = false;
+  }
+}
+
+function renderHttpItems(items, server, url) {
+  const status = $('#ftpStatus'), grid = $('#ftpGrid');
+  const dirs = items.filter(i => i.isDir).sort((a,b) => a.name.localeCompare(b.name,'ru'));
+  const files = items.filter(i => !i.isDir).sort((a,b) => a.name.localeCompare(b.name,'ru'));
+  status.textContent = `${server.name} · ${url} · папок: ${dirs.length}, видео: ${files.length}`;
+  if (!items.length) { grid.innerHTML = '<div class="empty">Пусто.</div>'; return; }
+  const frag = document.createDocumentFragment();
+  for (const d of dirs) {
+    const b = document.createElement('button');
+    b.className = 'tile t2';
+    b.style.cssText = 'height:80px;font-size:14px;padding:12px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    b.textContent = '📁 ' + d.name;
+    b.onclick = () => openLoad(server, d.abs.endsWith('/') ? d.abs : d.abs + '/');
+    frag.appendChild(b);
+  }
+  for (const f of files) {
+    const title = f.name.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' ').trim();
+    const card = document.createElement('article');
+    card.className = 'movie-card'; card.tabIndex = 0;
+    card.setAttribute('role','button');
+    card.onclick = () => {
+      currentMovie = { title, url: f.abs, isHls: HLS_RE.test(f.abs), source: server.name };
+      currentChannel = null;
+      openWatch(title, f.abs);
+      els.source.innerHTML = `Источник: <a href="${esc(f.abs)}" target="_blank" rel="noopener noreferrer">${esc(server.name)}</a>`;
+      currentVariants = [{label:'Файл', width:0, height:0, url:f.abs, name:f.abs}];
+      els.quality.disabled = true;
+      playVariant(currentVariants[0]);
+    };
+    const poster = document.createElement('div');
+    poster.className = 'poster';
+    const art = document.createElement('div');
+    art.className = 'poster-art'; art.textContent = title;
+    poster.appendChild(art);
+    const badge = document.createElement('span');
+    badge.className = 'poster-badge'; badge.textContent = 'HTTP';
+    poster.appendChild(badge);
+    card.appendChild(poster);
+    const info = document.createElement('div');
+    info.className = 'movie-info';
+    info.innerHTML = `<div class="movie-title">${esc(f.name)}</div>
+      <div class="movie-meta"><span class="tag">${esc(server.name)}</span></div>`;
+    card.appendChild(info);
+    frag.appendChild(card);
+  }
+  grid.appendChild(frag);
+}
+
+// ============ ОТРИСОВКА ВКЛАДОК ИСТОЧНИКОВ ============
+function renderKinoTabs() {
+  const box = $('#ftpServers');
+  box.replaceChildren();
+
+  const sectionHeader = text => {
+    const h = document.createElement('span');
+    h.style.cssText = 'color:#9ba8bb;font-size:12px;padding:8px 4px;width:100%;margin-top:12px;border-top:1px solid #253146;display:block';
+    h.textContent = text;
+    return h;
+  };
+
+  // Только FTP-серверы
+  box.appendChild(sectionHeader('FTP-серверы'));
+  FTP_SERVERS.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'filter' + (openServer?.id === s.id ? ' active' : '');
+    b.textContent = s.name;
+    b.title = `ftp://${s.host}:${s.port} (${s.user || 'anonymous'})`;
+    b.onclick = () => {
+      openServer = {...s, _kind:'ftp'};
+      renderKinoTabs();
+      ftpLoad(s);
+    };
+    box.appendChild(b);
+  });
+
+  // Кнопка тестирования
+  const testBtn = document.createElement('button');
+  testBtn.className = 'ghost';
+  testBtn.textContent = 'Проверить все FTP';
+  testBtn.onclick = () => ftpTestAll();
+  box.appendChild(testBtn);
+
+  // Пользовательские HTTP
+  const us = userServers();
+  if (us.length) {
+    box.appendChild(sectionHeader('Свои HTTP-серверы'));
+    us.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'filter' + (openServer?.id === s.id ? ' active' : '');
+      b.textContent = s.name;
+      b.title = `${httpBase(s)}${s.path || '/'}`;
+      b.onclick = () => {
+        openServer = {...s, _kind:'http'};
+        renderKinoTabs();
+        openLoad(s, httpBase(s) + (s.path || '/'));
+      };
+      box.appendChild(b);
+    });
+  }
+
+  const add = document.createElement('button');
+  add.className = 'ghost';
+  add.textContent = '＋ Свой HTTP';
+  add.title = 'Добавить локальный HTTP-сервер (nginx/Apache с autoindex)';
+  add.onclick = () => addCustomServer();
+  box.appendChild(add);
+}
+
+function addCustomServer() {
+  const name = prompt('Название сервера (например «Домашний»):');
+  if (!name) return;
+  const host = prompt('Хост (IP или домен):');
+  if (!host) return;
+  const port = parseInt(prompt('Порт (по умолчанию 80):', '80'), 10) || 80;
+  const path = prompt('Путь (по умолчанию /):', '/') || '/';
+  const list = userServers();
+  const id = 'user-' + Date.now();
+  list.push({id, name, host, port, path});
+  store.write(USER_SERVERS_KEY, list);
+  openServer = {id, name, host, port, path, _kind:'http'};
+  renderKinoTabs();
+  openLoad(openServer, httpBase(openServer) + path);
+}
+
+function initKinoTab() {
+  const sites = [
+    ['Все сайты FMHY', 'https://fmhy.net/video#download-sites', 'Каталог'],
+    ['VegaMovies', 'https://vegamovies.com/', 'Фильмы'],
+    ['4KHDHub', 'https://4khdhub.com/', '4K'],
+    ['HDHub4u', 'https://hdhub4u.fr/', 'Фильмы'],
+    ['Cinetaro', 'https://cinetaro.mov/', 'Фильмы'],
+    ['KatMovieHD', 'https://new.katmoviehd.top/', 'Фильмы'],
+    ['OlaMovies', 'https://olamovies.dad/', 'Фильмы'],
+    ['Pahe', 'https://pahe.ink/', 'Фильмы'],
+    ['ShowBox', 'https://www.showbox.media/', 'Фильмы'],
+    ['SSR Movies', 'https://ssrmovies.blue/', 'Фильмы'],
+    ['PSArips', 'https://psarips.is/', 'Фильмы'],
+    ['FilmGo', 'https://www.filmgo.live/', 'Фильмы'],
+    ['Free Movies', 'https://free-movies.to/', 'Фильмы'],
+    ['UHDMovies', 'https://modlist.in/?type=uhdmovies', '4K'],
+    ['Levidia', 'https://www.levidia.ch/', 'Фильмы']
+  ];
+  $('#ftpStatus').textContent = 'Сайты для просмотра фильмов';
+  $('#ftpServers').replaceChildren();
+  const grid = $('#ftpGrid');
+  grid.replaceChildren();
+  sites.forEach(([name, url, note]) => {
+    const card = document.createElement('article');
+    card.className = 'movie-card';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    const open = () => {
+      if (window.Native) send({type:'external', url, title:name});
+      else window.open(url, '_blank', 'noopener');
+    };
+    card.onclick = open;
+    card.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); open(); } };
+    const poster = document.createElement('div');
+    poster.className = 'poster';
+    const art = document.createElement('div');
+    art.className = 'poster-art';
+    art.textContent = name;
+    poster.appendChild(art);
+    const badge = document.createElement('span');
+    badge.className = 'poster-badge';
+    badge.textContent = 'WEB';
+    poster.appendChild(badge);
+    card.appendChild(poster);
+    const info = document.createElement('div');
+    info.className = 'movie-info';
+    info.innerHTML = `<div class="movie-title">${esc(name)}</div><div class="movie-meta"><span class="tag">${esc(note)}</span></div>`;
+    card.appendChild(info);
+    grid.appendChild(card);
+  });
+}
+
+// ============ ТВ ============
+function parseM3U(text, country) {
+  const rows = []; let meta = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('#EXTINF')) {
+      const name = (line.split(',').slice(1).join(',') || '').trim();
+      meta = {
+        name,
+        logo: (line.match(/tvg-logo="([^"]*)"/) || [])[1] || '',
+        group: (line.match(/group-title="([^"]*)"/) || [])[1] || ''
+      };
+    } else if (line.startsWith('#EXTVLCOPT:') && meta) {
+      const [k, ...v] = line.slice(11).split('=');
+      if (k === 'http-user-agent') meta.ua = v.join('=');
+      if (k === 'http-referrer') meta.referer = v.join('=');
+    } else if (!line.startsWith('#')) {
+      if (meta?.name) rows.push({...meta, url:line, country});
+      meta = null;
+    }
+  }
+  return rows;
+}
+
+function customPlaylists(){ return store.read('kinodom_custom_playlists', []); }
+
+async function loadChannels() {
+  els.channelCount.textContent = 'Загружаем каналы…';
+  const all = [...PLAYLISTS, ...customPlaylists()];
+  const result = await Promise.all(all.map(async p => {
+    try {
+      const cached = store.read(`kinodom_pl2_${p.url}`, null);
+      if (cached && Date.now() - cached.time < 60*60*1000) return cached.rows;
+      const r = await fetch(p.url, {cache:'no-cache'});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rows = parseM3U(await r.text(), p.country || 'ru');
+      store.write(`kinodom_pl2_${p.url}`, {time:Date.now(), rows});
+      return rows;
+    } catch (e) {
+      console.warn('Плейлист не загружен', p.url, e);
+      return [];
+    }
+  }));
+  const byName = new Map();
+  result.flat().filter(c => !yt(c.url)).forEach(c => {
+    const k = c.name.toLowerCase();
+    if (!byName.has(k)) byName.set(k, {...c, tags:[c.country]});
+    else byName.get(k).tags.push(c.country);
+  });
+  channels = [...byName.values()].sort((a,b) => a.name.localeCompare(b.name,'ru'));
+  els.channelCount.textContent = channels.length ? `${channels.length} каналов` : 'Не удалось загрузить';
+  renderChannels();
+}
+
+function renderChannels(favoritesOnly = false) {
+  const target = favoritesOnly ? $('#favoriteChannels') : els.channelList;
+  if (!target) return;
+  const q = els.search.value.trim().toLowerCase();
+  let arr = channels.filter(c => !q || c.name.toLowerCase().includes(q));
+  if (favoritesOnly) arr = arr.filter(c => favChannels.has(c.name));
+  else if (tvTab === 'fav') arr = arr.filter(c => favChannels.has(c.name));
+  else if (tvTab === 'rukino') arr = arr.filter(c => c.tags.includes('movies') && (c.tags.includes('ru') || c.tags.includes('rus')));
+  else if (tvTab !== 'all') arr = arr.filter(c => c.tags.includes(tvTab));
+  target.replaceChildren();
+  if (!arr.length) {
+    const d = document.createElement('div');
+    d.className = 'empty';
+    d.textContent = favoritesOnly ? 'В избранном пока нет каналов'
+      : (channels.length ? 'Ничего не найдено' : 'Список не загрузился.');
+    target.appendChild(d);
+    return;
+  }
+  arr = arr.filter(c => !dead.has(c.url));
+  const total = arr.length;
+  if (!favoritesOnly) shown = arr.slice(0, channelLimit);
+  arr.slice(0, channelLimit).forEach(c => {
+    const card = document.createElement('article');
+    card.className = 'channel'; card.tabIndex = 0;
+    card.setAttribute('role','button');
+    card.onclick = () => playChannel(c);
+    card.onkeydown = e => {
+      if (e.key==='Enter'||e.key===' ') {
+        e.preventDefault(); playChannel(c);
+      }
+    };
+    const icon = c.logo ? document.createElement('img') : document.createElement('div');
+    if (c.logo) {
+      icon.className = 'channel-logo'; icon.alt = '';
+      icon.src = c.logo;
+      icon.onerror = () => {
+        const d = document.createElement('div');
+        d.className = 'channel-placeholder';
+        d.textContent = (c.name||'?')[0];
+        icon.replaceWith(d);
+      };
+    } else {
+      icon.className = 'channel-placeholder';
+      icon.textContent = (c.name||'?')[0];
+    }
+    card.appendChild(icon);
+    const info = document.createElement('div');
+    info.style.minWidth = '0';
+    info.innerHTML = `<div class="channel-name">${esc(c.name)}</div>
+      <div class="channel-group">${esc(c.group||TV_NAMES[c.country]||'')}</div>`;
+    card.appendChild(info);
+    const star = document.createElement('button');
+    star.className = 'channel-fav' + (favChannels.has(c.name) ? ' on' : '');
+    star.textContent = favChannels.has(c.name) ? '★' : '☆';
+    star.title = 'Избранное';
+    star.onclick = e => {
+      e.stopPropagation();
+      favChannels.has(c.name) ? favChannels.delete(c.name) : favChannels.add(c.name);
+      store.write('kinodom_fav_channels_v1', [...favChannels]);
+      renderChannels();
+      renderFavorites();
+    };
+    card.appendChild(star);
+    target.appendChild(card);
+  });
+  if (total > channelLimit) {
+    const more = document.createElement('button');
+    more.className = 'ghost';
+    more.textContent = `Показать ещё (${total - channelLimit})`;
+    more.onclick = () => { channelLimit += 200; renderChannels(favoritesOnly); };
+    target.appendChild(more);
+  }
+}
+
+function yt(url){ return /(?:youtube\.com|youtu\.be)\//i.test(url); }
+function ytEmbed(url) {
+  if (/youtube\.com\/embed\//i.test(url)) return url;
+  const m = url.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? `https://www.youtube.com/embed/${m[1]}?autoplay=1` : url;
+}
+
+function playChannel(c) {
+  if (window.Native) {
+    if (yt(c.url)) return openExt(c.url);
+    return send({type:'play', title:c.name, urls:[c.url], ua:c.ua||'', referer:c.referer||'', live:true});
+  }
+  currentChannel = c;
+  currentMovie = null;
+  openWatch(c.name, 'https://iptv-org.github.io/');
+  els.source.textContent = 'ТВ-источник из публичного M3U-плейлиста.';
+  stopMedia();
+  if (yt(c.url)) {
+    els.frame.style.display = 'block';
+    els.frame.src = ytEmbed(c.url);
+    setWatchStatus('Открыт видеопоток канала.');
+    return;
+  }
+  els.video.style.display = 'block';
+  const isHls = /\.m3u8(?:\?|$)/i.test(c.url);
+  if (isHls && window.Hls && Hls.isSupported()) {
+    hls = new Hls();
+    hls.loadSource(c.url);
+    hls.attachMedia(els.video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => els.video.play().catch(()=>{}));
+    hls.on(Hls.Events.ERROR, (_,d) => { if (d.fatal) setWatchStatus('Трансляция недоступна.', true); });
+  } else {
+    els.video.src = c.url;
+    els.video.play().catch(()=>{});
+  }
+  els.video.onerror = () => setWatchStatus('Не удалось запустить трансляцию.', true);
+  els.video.onplaying = () => setWatchStatus('Прямой эфир');
+}
+
+// ============ КАМЕРЫ ============
+function renderCams() {
+  const q = els.search.value.trim().toLowerCase();
+  const box = $('#camList');
+  box.replaceChildren();
+  for (const [group, list] of Object.entries(CAMS)) {
+    const items = list.filter(c => !q || c[0].toLowerCase().includes(q));
+    if (!items.length) continue;
+    const h = document.createElement('h3');
+    h.textContent = group;
+    const g = document.createElement('div');
+    g.className = 'cams';
+    items.forEach(([name, path]) => {
+      const b = document.createElement('button');
+      b.className = 'cam';
+      b.textContent = name;
+      b.onclick = () => window.Native ? send({type:'web', url:L+path}) : openExt(L+path);
+      g.appendChild(b);
+    });
+    box.append(h, g);
+  }
+}
+
+// ============ ИЗБРАННОЕ ============
+function renderFavorites() {
+  renderChannels(true);
+}
+
+// ============ ЧАСЫ И ПОГОДА ============
+function tick() {
+  const d = new Date(), tz = {timeZone:'Europe/Warsaw'};
+  $('#clock').textContent = d.toLocaleTimeString('ru-RU', {...tz, hour:'2-digit', minute:'2-digit'});
+  $('#today').textContent = d.toLocaleDateString('ru-RU', {...tz, weekday:'long', day:'numeric', month:'long'});
+}
+tick();
+setInterval(tick, 10000);
+
+function wx(c) {
+  if (c === 0) return ['☀️','Ясно'];
+  if (c <= 2) return ['🌤️','Переменная облачность'];
+  if (c === 3) return ['☁️','Пасмурно'];
+  if (c <= 48) return ['🌫️','Туман'];
+  if (c <= 67) return ['🌧️','Дождь'];
+  if (c <= 77) return ['🌨️','Снег'];
+  if (c <= 82) return ['🌦️','Ливень'];
+  if (c <= 86) return ['🌨️','Снегопад'];
+  return ['⛈️','Гроза'];
+}
+
+async function loadWeather() {
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=53.4285&longitude=14.5528&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=ms&timezone=Europe%2FWarsaw&forecast_days=5');
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json(), c = d.current;
+    const [i, t] = wx(c.weather_code), n = Math.round;
+    $('#weatherChip').textContent = `${i} Щецин ${n(c.temperature_2m)}°`;
+    $('#weatherState').textContent = `${t} · ощущается ${n(c.apparent_temperature)}° · ветер ${n(c.wind_speed_10m)} м/с · Open-Meteo`;
+    $('#weather').innerHTML = d.daily.time.map((day,k) =>
+      `<div class="wcard">${esc(new Date(day+'T12:00').toLocaleDateString('ru-RU', {weekday:'short', day:'numeric'}))}
+        <b>${wx(d.daily.weather_code[k])[0]} ${n(d.daily.temperature_2m_max[k])}°</b>
+        <span class="subtle">ночью ${n(d.daily.temperature_2m_min[k])}° · осадки ${d.daily.precipitation_probability_max[k]??0}%</span>
+      </div>`).join('');
+  } catch (e) {
+    console.warn(e);
+    $('#weatherState').textContent = 'Не удалось загрузить погоду';
+  }
+}
+loadWeather();
+setInterval(loadWeather, 30*60*1000);
+
+// ============ УПРАВЛЕНИЕ ПЛЕЕРОМ ============
+const fmt = s => isFinite(s) ? `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}` : 'эфир';
+const seek = s => { if (isFinite(els.video.duration)) els.video.currentTime += s; };
+const toggle = () => els.video.paused ? els.video.play().catch(()=>{}) : els.video.pause();
+
+$('#cBack').onclick = () => seek(-10);
+$('#cFwd').onclick = () => seek(10);
+$('#cPlay').onclick = toggle;
+els.video.onclick = toggle;
+$('#cFull').onclick = () => $('#watchBody').requestFullscreen?.();
+
+els.video.addEventListener('timeupdate', () => {
+  const v = els.video;
+  $('#cTime').textContent = `${fmt(v.currentTime)} / ${fmt(v.duration)}`;
+  $('#cSeek').value = isFinite(v.duration) ? 1000 * v.currentTime / v.duration : 0;
+});
+$('#cSeek').oninput = e => {
+  if (isFinite(els.video.duration)) els.video.currentTime = els.video.duration * e.target.value / 1000;
+};
+
+$('#closeWatch').onclick = closeWatch;
+$('#watchScreen').addEventListener('click', e => {
+  if (e.target.id === 'watchScreen') closeWatch();
+});
+$('#qualitySelect').onchange = () => {
+  const v = currentVariants[Number(els.quality.value)];
+  if (v) playVariant(v);
+};
+
+// ============ НАВИГАЦИЯ И ОБРАБОТЧИКИ ============
+$$('.nav button[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+$$('[data-go]').forEach(b => b.onclick = () => setView(b.dataset.go));
+
+$$('#tvFilters .filter').forEach(b => b.onclick = () => {
+  $$('#tvFilters .filter').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  tvTab = b.dataset.tab;
+  channelLimit = 200;
+  renderChannels();
+});
+
+els.search.addEventListener('input', () => {
+  renderChannels();
+  renderCams();
+});
+
+$('#tvModeBtn').onclick = () => {
+  document.body.classList.toggle('tv-mode');
+  store.write('kinodom_tv_mode', document.body.classList.contains('tv-mode'));
+  $('#tvModeBtn').classList.toggle('active', document.body.classList.contains('tv-mode'));
+};
+if (store.read('kinodom_tv_mode', false)) {
+  $('body').classList.add('tv-mode');
+  $('#tvModeBtn').classList.add('active');
+}
+
+$('#settingsBtn').onclick = () => $('#settingsModal').classList.remove('hidden');
+$('#closeSettingsBtn').onclick = () => $('#settingsModal').classList.add('hidden');
+$('#settingsModal').onclick = e => {
+  if (e.target.id === 'settingsModal') $('#settingsModal').classList.add('hidden');
+};
+
+$('#addPlaylistBtn').onclick = () => {
+  const url = $('#customPlaylistUrl').value.trim();
+  if (!/^https?:\/\//i.test(url)) { alert('Введите M3U-ссылку http:// или https://'); return; }
+  const list = customPlaylists();
+  if (!list.some(x => x.url === url)) {
+    list.push({url, country:'ru'});
+    store.write('kinodom_custom_playlists', list);
+  }
+  $('#customPlaylistUrl').value = '';
+  $('#settingsModal').classList.add('hidden');
+  loadChannels();
+};
+
+$('#ftpRefresh') && ($('#ftpRefresh').onclick = () => initKinoTab());
+
+// ============ ПУЛЬТ ============
+function layer() {
+  return ['#watchScreen','#settingsModal'].map($).find(x => !x.classList.contains('hidden'));
+}
+function appBack() {
+  const l = layer();
+  if (l) {
+    if (l.id === 'watchScreen') closeWatch();
+    else l.classList.add('hidden');
+    return true;
+  }
+  if (activeView !== 'home') {
+    setView('home');
+    $('.nav button[data-view="home"]').focus();
+    return true;
+  }
+  return false;
+}
+function focusMove(dx, dy) {
+  const root = layer() || document;
+  const nodes = [...root.querySelectorAll('button,input,select,a[href],.movie-card,.channel')]
+    .filter(x => !x.disabled && x.getClientRects().length);
+  const cur = document.activeElement;
+  if (!nodes.includes(cur)) { nodes[0]?.focus(); return; }
+  const a = cur.getBoundingClientRect(), ax = a.left + a.width/2, ay = a.top + a.height/2;
+  let best, score = Infinity;
+  for (const n of nodes) {
+    if (n === cur) continue;
+    const b = n.getBoundingClientRect();
+    const vx = b.left + b.width/2 - ax, vy = b.top + b.height/2 - ay;
+    if ((dx<0 && vx>=-4)||(dx>0 && vx<=4)||(dy<0 && vy>=-4)||(dy>0 && vy<=4)) continue;
+    const s = Math.abs(dx ? vx : vy) + Math.abs(dx ? vy : vx) * 1.7;
+    if (s < score) { best = n; score = s; }
+  }
+  if (best) { best.focus(); best.scrollIntoView({block:'nearest', inline:'nearest'}); }
+}
+document.addEventListener('keydown', e => {
+  const typing = e.target.matches('input:not([type=range]),textarea');
+  if (e.key === 'Escape' || (e.key === 'Backspace' && !typing)) {
+    if (appBack()) e.preventDefault();
+    return;
+  }
+  const dirs = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
+  if (!dirs[e.key]) return;
+  if (typing && dirs[e.key][0]) return;
+  if (e.target.id === 'cSeek' && dirs[e.key][0]) return;
+  if (e.target.tagName === 'SELECT' && dirs[e.key][1]) return;
+  e.preventDefault();
+  focusMove(...dirs[e.key]);
+});
+
+// ============ ANDROID NATIVE BRIDGE ============
+if (window.Native) {
+  window.Native.onmessage = e => {
+    try {
+      const m = JSON.parse(e.data);
+      if (m.dead) {
+        m.dead.forEach(u => dead.add(u));
+        store.write('kinodom_dead', [...dead]);
+        renderChannels();
+      }
+    } catch {}
+  };
+}
+const mqEl = $('#maxQuality');
+if (mqEl) {
+  mqEl.value = store.read('kinodom_max_q', '9999');
+  mqEl.onchange = e => store.write('kinodom_max_q', e.target.value);
+}
+
+// ============ СТАРТ ============
+renderCams();
+loadChannels();
+$('.nav button[data-view="home"]').focus();
+</script>
+</body>
+</html>
