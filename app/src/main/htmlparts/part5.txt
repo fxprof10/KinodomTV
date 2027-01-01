@@ -1,0 +1,109 @@
+nt.body.classList.contains('tv-mode'));
+};
+if (store.read('kinodom_tv_mode', false)) {
+  $('body').classList.add('tv-mode');
+  $('#tvModeBtn').classList.add('active');
+}
+
+$('#settingsBtn').onclick = () => $('#settingsModal').classList.remove('hidden');
+$('#closeSettingsBtn').onclick = () => $('#settingsModal').classList.add('hidden');
+$('#settingsModal').onclick = e => {
+  if (e.target.id === 'settingsModal') $('#settingsModal').classList.add('hidden');
+};
+
+$('#addPlaylistBtn').onclick = () => {
+  const url = $('#customPlaylistUrl').value.trim();
+  if (!/^https?:\/\//i.test(url)) { alert('Введите M3U-ссылку http:// или https://'); return; }
+  const list = customPlaylists();
+  if (!list.some(x => x.url === url)) {
+    list.push({url, country:'ru'});
+    store.write('kinodom_custom_playlists', list);
+  }
+  $('#customPlaylistUrl').value = '';
+  $('#settingsModal').classList.add('hidden');
+  loadChannels();
+};
+
+$('#ftpRefresh').onclick = () => {
+  if (!openServer) return;
+  if (openServer._kind === 'ftp') {
+    ftpLoad(openServer);
+  } else if (openServer._kind === 'http') {
+    openLoad(openServer, httpBase(openServer) + (openServer.path || '/'));
+  }
+};
+
+function layer() {
+  return ['#watchScreen','#settingsModal'].map($).find(x => !x.classList.contains('hidden'));
+}
+function appBack() {
+  const l = layer();
+  if (l) {
+    if (l.id === 'watchScreen') closeWatch();
+    else l.classList.add('hidden');
+    return true;
+  }
+  if (activeView !== 'home') {
+    setView('home');
+    $('.nav button[data-view="home"]').focus();
+    return true;
+  }
+  return false;
+}
+function focusMove(dx, dy) {
+  const root = layer() || document;
+  const nodes = [...root.querySelectorAll('button,input,select,a[href],.movie-card,.channel')]
+    .filter(x => !x.disabled && x.getClientRects().length);
+  const cur = document.activeElement;
+  if (!nodes.includes(cur)) { nodes[0]?.focus(); return; }
+  const a = cur.getBoundingClientRect(), ax = a.left + a.width/2, ay = a.top + a.height/2;
+  let best, score = Infinity;
+  for (const n of nodes) {
+    if (n === cur) continue;
+    const b = n.getBoundingClientRect();
+    const vx = b.left + b.width/2 - ax, vy = b.top + b.height/2 - ay;
+    if ((dx<0 && vx>=-4)||(dx>0 && vx<=4)||(dy<0 && vy>=-4)||(dy>0 && vy<=4)) continue;
+    const s = Math.abs(dx ? vx : vy) + Math.abs(dx ? vy : vx) * 1.7;
+    if (s < score) { best = n; score = s; }
+  }
+  if (best) { best.focus(); best.scrollIntoView({block:'nearest', inline:'nearest'}); }
+}
+document.addEventListener('keydown', e => {
+  const typing = e.target.matches('input:not([type=range]),textarea');
+  if (e.key === 'Escape' || (e.key === 'Backspace' && !typing)) {
+    if (appBack()) e.preventDefault();
+    return;
+  }
+  const dirs = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
+  if (!dirs[e.key]) return;
+  if (typing && dirs[e.key][0]) return;
+  if (e.target.id === 'cSeek' && dirs[e.key][0]) return;
+  if (e.target.tagName === 'SELECT' && dirs[e.key][1]) return;
+  e.preventDefault();
+  focusMove(...dirs[e.key]);
+});
+
+if (window.Native) {
+  window.Native.onmessage = e => {
+    try {
+      const m = JSON.parse(e.data);
+      if (m.dead) {
+        m.dead.forEach(u => dead.add(u));
+        store.write('kinodom_dead', [...dead]);
+        renderChannels();
+      }
+    } catch {}
+  };
+}
+const mqEl = $('#maxQuality');
+if (mqEl) {
+  mqEl.value = store.read('kinodom_max_q', '9999');
+  mqEl.onchange = e => store.write('kinodom_max_q', e.target.value);
+}
+
+renderCams();
+loadChannels();
+$('.nav button[data-view="home"]').focus();
+</script>
+</body>
+</html>

@@ -2,6 +2,21 @@ plugins {
     id 'com.android.application'
 }
 
+def htmlParts = file('src/main/htmlparts')
+def htmlOut = file('src/main/assets/index.html')
+
+tasks.register('concatHtml') {
+    doLast {
+        htmlOut.parentFile.mkdirs()
+        if (!htmlParts.exists()) return
+        def files = htmlParts.listFiles().findAll { it.name ==~ /part\d+\.txt/ }.sort { it.name }
+        if (!files) return
+        htmlOut.setText(files.collect { it.getText('UTF-8') }.join(''), 'UTF-8')
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn 'concatHtml' }
+
 android {
     namespace 'space.manus.kinodom'
     compileSdk 34
