@@ -24,7 +24,7 @@
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation"
             android:launchMode="singleTask"
-            android:screenOrientation="landscape">
+            android:screenOrientation="fullSensor">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -46,6 +46,6 @@
             android:name=".WebActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboard"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="fullSensor" />
     </application>
 </manifest>
