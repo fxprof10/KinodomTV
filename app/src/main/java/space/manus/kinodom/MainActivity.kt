@@ -24,6 +24,10 @@ class MainActivity : Activity() {
         s.domStorageEnabled = true
         s.mediaPlaybackRequiresUserGesture = false
         s.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        s.allowFileAccess = true
+        s.allowContentAccess = true
+        @Suppress("DEPRECATION")
+        s.allowUniversalAccessFromFileURLs = true
         s.userAgentString = "Mozilla/5.0 (Linux; Android 12; SHIELD Android TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 KinodomTV/2.2"
         web.setBackgroundColor(0xFF080B12.toInt())
         web.isFocusable = true
