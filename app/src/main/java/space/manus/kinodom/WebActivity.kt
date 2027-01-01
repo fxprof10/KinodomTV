@@ -14,12 +14,14 @@ import android.webkit.WebViewClient
 class WebActivity : Activity() {
     private var web: WebView? = null
     private var handedOff = false
+    private var capture = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val page = intent.getStringExtra("url").orEmpty()
         val title = intent.getStringExtra("title").orEmpty()
+        capture = intent.getBooleanExtra("capture", false)
         if (page.isBlank()) {
             finish()
             return
@@ -36,7 +38,7 @@ class WebActivity : Activity() {
         view.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val url = request.url?.toString().orEmpty()
-                if (!handedOff && (url.contains(".m3u8", true) || url.contains(".mp4", true))) {
+                if (capture && !handedOff && (url.contains(".m3u8", true) || url.contains(".mp4", true))) {
                     handedOff = true
                     runOnUiThread {
                         startActivity(Intent(this@WebActivity, PlayerActivity::class.java).apply {
@@ -55,7 +57,12 @@ class WebActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val w = web
         if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE) {
+            if (w != null && w.canGoBack()) {
+                w.goBack()
+                return true
+            }
             finish()
             return true
         }
