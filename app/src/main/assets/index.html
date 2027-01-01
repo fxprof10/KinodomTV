@@ -47,6 +47,8 @@ body{padding-left:92px;background:radial-gradient(ellipse at 90% 0,#1b1f4a55,tra
   <section class="view active" id="view-home">
     <section class="hero"><div class="hero-content"><div class="eyebrow" id="today"></div><h2 id="greeting">КиноДом</h2><p>Кино, телевидение и камеры Щецина на одном экране.</p></div></section>
     <div class="tiles"><button class="tile t3" data-go="ftp">Кинотека</button><button class="tile t4" data-go="cams">Камеры Щецина</button><button class="tile t2" data-go="tv">Телевидение</button></div>
+    <div class="section-head"><div><h2>Фильмы</h2><div class="subtle">Нажмите карточку — начнётся воспроизведение</div></div></div>
+    <div class="movie-grid" id="homeMovies"></div>
     <div class="section-head"><div><h2>Погода в Щецине</h2><div class="subtle" id="weatherState">Загружаем…</div></div></div>
     <div class="weather" id="weather"></div>
   </section>
@@ -234,7 +236,7 @@ async function fetchMovieVariants(f) {
   if (!res.ok) throw new Error('Не удалось получить карточку видео');
   const data = await res.json();
   const license = String(data.metadata?.licenseurl || '');
-  if (!PD_LICENSES.includes(license)) throw new Error('У фильма нет открытой лицензии');
+  if (!/publicdomain/i.test(String(license))) throw new Error('У фильма нет открытой лицензии');
   const files = (data.files || []).filter(x => /\.mp4$/i.test(x.name||'') && !/sample|trailer|preview|thumb/i.test(x.name||''));
   let variants = files.map(x => {
     const h = parseInt(x.height, 10) || 0;
@@ -705,56 +707,71 @@ function addCustomServer() {
   openLoad(openServer, httpBase(openServer) + path);
 }
 
-function initKinoTab() {
-  const sites = [
-    ['Все сайты FMHY', 'https://fmhy.net/video#download-sites', 'Каталог'],
-    ['VegaMovies', 'https://vegamovies.com/', 'Фильмы'],
-    ['4KHDHub', 'https://4khdhub.com/', '4K'],
-    ['HDHub4u', 'https://hdhub4u.fr/', 'Фильмы'],
-    ['Cinetaro', 'https://cinetaro.mov/', 'Фильмы'],
-    ['KatMovieHD', 'https://new.katmoviehd.top/', 'Фильмы'],
-    ['OlaMovies', 'https://olamovies.dad/', 'Фильмы'],
-    ['Pahe', 'https://pahe.ink/', 'Фильмы'],
-    ['ShowBox', 'https://www.showbox.media/', 'Фильмы'],
-    ['SSR Movies', 'https://ssrmovies.blue/', 'Фильмы'],
-    ['PSArips', 'https://psarips.is/', 'Фильмы'],
-    ['FilmGo', 'https://www.filmgo.live/', 'Фильмы'],
-    ['Free Movies', 'https://free-movies.to/', 'Фильмы'],
-    ['UHDMovies', 'https://modlist.in/?type=uhdmovies', '4K'],
-    ['Levidia', 'https://www.levidia.ch/', 'Фильмы']
-  ];
-  $('#ftpStatus').textContent = 'Сайты для просмотра фильмов';
-  $('#ftpServers').replaceChildren();
-  const grid = $('#ftpGrid');
-  grid.replaceChildren();
-  sites.forEach(([name, url, note]) => {
-    const card = document.createElement('article');
-    card.className = 'movie-card';
-    card.tabIndex = 0;
-    card.setAttribute('role', 'button');
-    const open = () => {
-      if (window.Native) send({type:'external', url, title:name});
-      else window.open(url, '_blank', 'noopener');
-    };
-    card.onclick = open;
-    card.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); open(); } };
-    const poster = document.createElement('div');
-    poster.className = 'poster';
+function renderFilmCard(grid, doc) {
+  const title = Array.isArray(doc.title) ? doc.title[0] : doc.title;
+  const year = Array.isArray(doc.year) ? doc.year[0] : (doc.year || '');
+  const card = document.createElement('article');
+  card.className = 'movie-card';
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  const open = () => playMovie({
+    id: doc.identifier,
+    title,
+    archive: 'https://archive.org/details/' + doc.identifier
+  });
+  card.onclick = open;
+  card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+  const poster = document.createElement('div');
+  poster.className = 'poster';
+  const img = document.createElement('img');
+  img.alt = '';
+  img.src = 'https://archive.org/services/img/' + encodeURIComponent(doc.identifier);
+  img.onerror = () => {
+    img.remove();
     const art = document.createElement('div');
     art.className = 'poster-art';
-    art.textContent = name;
+    art.textContent = title;
     poster.appendChild(art);
-    const badge = document.createElement('span');
-    badge.className = 'poster-badge';
-    badge.textContent = 'WEB';
-    poster.appendChild(badge);
-    card.appendChild(poster);
-    const info = document.createElement('div');
-    info.className = 'movie-info';
-    info.innerHTML = `<div class="movie-title">${esc(name)}</div><div class="movie-meta"><span class="tag">${esc(note)}</span></div>`;
-    card.appendChild(info);
-    grid.appendChild(card);
-  });
+  };
+  poster.appendChild(img);
+  const badge = document.createElement('span');
+  badge.className = 'poster-badge';
+  badge.textContent = String(year).slice(0, 4) || 'HD';
+  poster.appendChild(badge);
+  card.appendChild(poster);
+  const info = document.createElement('div');
+  info.className = 'movie-info';
+  info.innerHTML = `<div class="movie-title">${esc(title)}</div><div class="movie-meta"><span class="tag">Смотреть</span></div>`;
+  card.appendChild(info);
+  grid.appendChild(card);
+}
+
+let moviesLoaded = false;
+async function initKinoTab() {
+  const grid = $('#ftpGrid');
+  const home = $('#homeMovies');
+  if (moviesLoaded && grid && grid.childElementCount) return;
+  $('#ftpStatus').textContent = 'Загружаю фильмы…';
+  $('#ftpServers').replaceChildren();
+  if (grid) grid.innerHTML = '<div class="empty">Загрузка карточек…</div>';
+  try {
+    const q = 'collection:feature_films AND mediatype:movies AND format:MPEG4 AND licenseurl:*publicdomain*';
+    const url = 'https://archive.org/advancedsearch.php?q=' + encodeURIComponent(q)
+      + '&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=48&page=1&output=json';
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const films = (((await r.json()).response || {}).docs || []).filter(d => d.identifier && d.title);
+    $('#ftpStatus').textContent = films.length ? 'Нажмите карточку — начнётся фильм' : 'Фильмы не найдены';
+    if (grid) grid.replaceChildren();
+    if (home) home.replaceChildren();
+    films.forEach(d => { if (grid) renderFilmCard(grid, d); });
+    films.slice(0, 12).forEach(d => { if (home) renderFilmCard(home, d); });
+    moviesLoaded = films.length > 0;
+  } catch (e) {
+    console.warn(e);
+    $('#ftpStatus').textContent = 'Не удалось загрузить фильмы';
+    if (grid) grid.innerHTML = '<div class="empty">Проверьте интернет и откройте «Кинотека» ещё раз.</div>';
+  }
 }
 
 // ============ ТВ ============
@@ -1144,6 +1161,7 @@ if (mqEl) {
 
 // ============ СТАРТ ============
 renderCams();
+initKinoTab();
 loadChannels();
 $('.nav button[data-view="home"]').focus();
 </script>
